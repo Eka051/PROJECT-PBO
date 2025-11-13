@@ -16,7 +16,7 @@ namespace COFFE_SHARP.Models
 
         public LoginAdminContext()
         {
-            connStr = "Host=localhost;Port=5432;Username=postgres;Password=dianeka@05;Database=CoffeSharp;";
+            connStr = "Host=localhost;Port=5432;Username=postgres;Password=dianeka@05;Database=CoffeeSharp;";
         }
 
         protected virtual void OnDataChanged()

@@ -13,7 +13,7 @@ namespace COFFE_SHARP.Models
 
         public RegisterContext()
         {
-            connStr = "Host=localhost;Port=5432;Username=postgres;Password=dianeka@05;Database=CoffeSharp;";
+            connStr = "Host=localhost;Port=5432;Username=postgres;Password=dianeka@05;Database=CoffeeSharp;";
         }
         public bool Daftar(string nama_admin, string username, string hashedPassword)
         {

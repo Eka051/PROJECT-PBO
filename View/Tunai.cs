@@ -16,8 +16,6 @@ namespace COFFE_SHARP.View
     {
         public TextBox TextBoxNominal => textBoxNominal;
         Pembayaran pembayaran;
-        Transaksi transaksi;
-        TransaksiContext transaksiContext;
         UCTransaksi ucTransaksi;
         private int IDMetode;
         private bool isFormatting = false;
@@ -67,7 +65,7 @@ namespace COFFE_SHARP.View
             ucTransaksi.SimpanTransaksi(IDMetode, jumlahPembayaran);
             Struk struk = new Struk(pembayaran);
             struk.Show();
-            this.Close();
+            Close();
         }
 
         private void textBoxNominal_TextChanged_1(object sender, EventArgs e)

@@ -27,7 +27,7 @@ namespace COFFE_SHARP.Models
 
         public ProdukContext()
         {
-            connStr = "Host=localhost;Username=postgres;Password=dianeka@05;Database=CoffeSharp";
+            connStr = "Host=localhost;Username=postgres;Password=dianeka@05;Database=CoffeeSharp";
         }
 
         protected virtual void OnProdukDiubah(EventArgs e)
