@@ -66,12 +66,15 @@ namespace COFFE_SHARP.View
 
         private void QRIS_FormClosing(object sender, FormClosingEventArgs e)
         {
+            cancellationTokenSource.Cancel();
+
+            // Simpan transaksi dan tampilkan struk hanya kalau pembayaran benar-benar sukses.
             if (jumlahPembayaran > 0)
             {
                 ucTransaksi.SimpanTransaksi(IDMetode, jumlahPembayaran);
+                Struk struk = new Struk(pembayaran);
+                struk.Show();
             }
-            Struk struk = new Struk(pembayaran);
-            struk.Show();
         }
     }
 }

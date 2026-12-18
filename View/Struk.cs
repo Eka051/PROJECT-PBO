@@ -17,7 +17,6 @@ namespace COFFE_SHARP.View
     {
         private Transaksi newTransaksi;
         private TransaksiContext transaksiContext;
-        private Tunai tunai;
         private int IDMetode;
         private int idAdmin = SessionInfo.idAdmin;
         private UCTransaksi uCTransaksi;
@@ -28,7 +27,6 @@ namespace COFFE_SHARP.View
         {
             InitializeComponent();
             transaksiContext = new TransaksiContext();
-            tunai = new Tunai(IDMetode, uCTransaksi);
             this.pembayaran = pembayaran;
             newTransaksi = transaksiContext.GetLatestTransaksi();
             panelStruk.Size = new Size(733, 820); 

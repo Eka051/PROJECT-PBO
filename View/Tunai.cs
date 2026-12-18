@@ -24,12 +24,10 @@ namespace COFFE_SHARP.View
         {
             InitializeComponent();
             this.ucTransaksi = ucTransaksi;
-            this.pembayaran = pembayaran;
             this.IDMetode = IDMetode;
             if (ucTransaksi != null)
             {
                 labelTotalHarga.Text = "Rp. " + ucTransaksi.GetTotalHarga().ToString("N0", CultureInfo.CurrentCulture);
-                UpdateKembalian();
             }
             else
             {
@@ -44,20 +42,44 @@ namespace COFFE_SHARP.View
 
         }
 
+        /// <summary>
+        /// Ambil nilai nominal dari isi textbox tanpa peduli format ribuan
+        /// ("Rp. 250.000", "250,000", "250000" semuanya jadi 250000).
+        /// Null kalau tidak ada digit sama sekali.
+        /// </summary>
+        private static decimal? ParseNominal(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return null;
+
+            StringBuilder digits = new StringBuilder();
+            foreach (char c in text)
+            {
+                if (c >= '0' && c <= '9') digits.Append(c);
+            }
+
+            if (digits.Length == 0) return null;
+
+            if (!decimal.TryParse(digits.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out decimal value))
+                return null;
+
+            return value;
+        }
+
         private void buttonLanjutkan_Click_1(object sender, EventArgs e)
         {
-            decimal jumlahPembayaran;
-
-            if (!decimal.TryParse(TextBoxNominal.Text, out jumlahPembayaran))
+            decimal? parsed = ParseNominal(TextBoxNominal.Text);
+            if (parsed == null)
             {
                 MessageBox.Show("Masukkan Nominal yang valid", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
+            decimal jumlahPembayaran = parsed.Value;
             int totalHarga = ucTransaksi.GetTotalHarga();
             if (jumlahPembayaran < totalHarga)
             {
-                MessageBox.Show("Nominal kurang dari total harga!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                decimal kurang = totalHarga - jumlahPembayaran;
+                MessageBox.Show("Nominal kurang dari total harga! Kurang Rp. " + kurang.ToString("N0", CultureInfo.CurrentCulture), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -70,31 +92,80 @@ namespace COFFE_SHARP.View
 
         private void textBoxNominal_TextChanged_1(object sender, EventArgs e)
         {
-            if (!isFormatting)
+            if (isFormatting) return;
+
+            isFormatting = true;
+            try
             {
-                isFormatting = true;
                 int selectionStart = textBoxNominal.SelectionStart;
                 int selectionLength = textBoxNominal.SelectionLength;
 
-                string text = textBoxNominal.Text.Replace(".", "").Replace(",", "");
-                if (decimal.TryParse(text, out decimal result))
+                // Hitung berapa digit yang ada di kiri caret supaya posisi caret
+                // tetap di antara digit yang sama setelah diformat ulang.
+                int digitsBeforeCaret = 0;
+                for (int i = 0; i < selectionStart && i < textBoxNominal.Text.Length; i++)
                 {
-                    textBoxNominal.Text = result.ToString("N0", CultureInfo.CurrentCulture);
-                    textBoxNominal.SelectionStart = selectionStart + (textBoxNominal.Text.Length - text.Length);
-                    textBoxNominal.SelectionLength = selectionLength;
+                    if (char.IsDigit(textBoxNominal.Text[i])) digitsBeforeCaret++;
                 }
+
+                decimal? parsed = ParseNominal(textBoxNominal.Text);
+                if (parsed == null)
+                {
+                    textBoxNominal.Text = "";
+                    textBoxNominal.SelectionStart = 0;
+                    textBoxNominal.SelectionLength = 0;
+                }
+                else
+                {
+                    string formatted = parsed.Value.ToString("N0", CultureInfo.CurrentCulture);
+                    textBoxNominal.Text = formatted;
+
+                    int pos = 0;
+                    int seenDigits = 0;
+                    while (pos < formatted.Length && seenDigits < digitsBeforeCaret)
+                    {
+                        if (char.IsDigit(formatted[pos])) seenDigits++;
+                        pos++;
+                    }
+
+                    textBoxNominal.SelectionStart = pos;
+                    textBoxNominal.SelectionLength = 0;
+                }
+            }
+            finally
+            {
                 isFormatting = false;
             }
+
             UpdateKembalian();
         }
+
+        private void textBoxNominal_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // Hanya izinkan digit dan tombol kontrol (backspace, delete, dll).
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+            }
+        }
+
         private void UpdateKembalian()
         {
-            decimal jumlahPembayaran;
-            if (decimal.TryParse(textBoxNominal.Text, out jumlahPembayaran))
+            decimal? parsed = ParseNominal(textBoxNominal.Text);
+            if (parsed != null && ucTransaksi != null)
             {
                 int totalHarga = ucTransaksi.GetTotalHarga();
-                decimal kembalian = jumlahPembayaran - totalHarga;
-                labelKembalian.Text = "Rp. " + kembalian.ToString("N0");
+                decimal kembalian = parsed.Value - totalHarga;
+
+                if (kembalian < 0)
+                {
+                    // Jangan tampilkan angka minus; beri tahu kekurangannya.
+                    labelKembalian.Text = "Kurang Rp. " + (-kembalian).ToString("N0", CultureInfo.CurrentCulture);
+                }
+                else
+                {
+                    labelKembalian.Text = "Rp. " + kembalian.ToString("N0", CultureInfo.CurrentCulture);
+                }
             }
             else
             {
