@@ -91,6 +91,7 @@
             textBoxNominal.Size = new Size(268, 36);
             textBoxNominal.TabIndex = 12;
             textBoxNominal.TextChanged += textBoxNominal_TextChanged_1;
+            textBoxNominal.KeyPress += textBoxNominal_KeyPress;
             // 
             // labelTotalHarga
             // 

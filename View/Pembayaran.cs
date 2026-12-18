@@ -14,14 +14,10 @@ namespace COFFE_SHARP.View
     public partial class Pembayaran : Form
     {
         UCTransaksi UCtransaksi;
-        Tunai tunai;
-        ProdukContext produkContext;
         public Pembayaran(UCTransaksi UCtransaksi, Tunai tunai)
         {
             InitializeComponent();
             this.UCtransaksi = UCtransaksi;
-            this.produkContext = produkContext;
-            tunai = new Tunai(1, UCtransaksi);
         }
 
         private void btnQRIS_Click(object sender, EventArgs e)
